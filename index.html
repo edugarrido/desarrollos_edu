@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>F29 Auditor — Dashboard</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--bg-primary:#ffffff;--bg-secondary:#f5f5f4;--bg-tertiary:#efefed;--text-primary:#1a1a18;--text-secondary:#6b6b67;--border:rgba(0,0,0,0.10);--border-md:rgba(0,0,0,0.18);--danger-bg:#fcebeb;--danger-text:#a32d2d;--success-bg:#eaf3de;--success-text:#3b6d11;--warning-bg:#faeeda;--warning-text:#854f0b;--radius-md:8px;--radius-lg:12px}
+@media(prefers-color-scheme:dark){:root{--bg-primary:#1c1c1a;--bg-secondary:#252522;--bg-tertiary:#2e2e2b;--text-primary:#f0efe8;--text-secondary:#8a8a84;--border:rgba(255,255,255,0.10);--border-md:rgba(255,255,255,0.18);--danger-bg:#501313;--danger-text:#f09595;--success-bg:#173404;--success-text:#97c459;--warning-bg:#412402;--warning-text:#ef9f27}}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg-tertiary);color:var(--text-primary);min-height:100vh}
+.app{display:flex;min-height:100vh}
+.sidebar{width:220px;min-width:220px;background:var(--bg-primary);border-right:0.5px solid var(--border);padding:1.75rem 1.25rem;display:flex;flex-direction:column;gap:4px;position:fixed;height:100vh}
+.logo{font-size:12px;font-weight:600;color:var(--text-secondary);letter-spacing:.10em;text-transform:uppercase;padding:0 10px;margin-bottom:1.75rem}
+.logo span{color:var(--text-primary)}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:var(--radius-md);font-size:14px;color:var(--text-secondary);cursor:pointer;transition:all .15s;border:none;background:none;width:100%;text-align:left}
+.nav-item:hover{background:var(--bg-secondary);color:var(--text-primary)}
+.nav-item.active{background:var(--bg-secondary);color:var(--text-primary);font-weight:500}
+.nav-item i{font-size:17px}
+.main{flex:1;margin-left:220px;padding:2.5rem;max-width:1100px}
+.page{display:none}.page.active{display:block}
+.page-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:2rem;flex-wrap:wrap;gap:12px}
+.page-title{font-size:20px;font-weight:500}
+.page-sub{font-size:13px;color:var(--text-secondary);margin-top:3px}
+.btn{display:inline-flex;align-items:center;gap:7px;padding:8px 16px;border-radius:var(--radius-md);font-size:13px;font-weight:500;cursor:pointer;border:0.5px solid var(--border-md);background:var(--bg-primary);color:var(--text-primary);transition:all .15s}
+.btn:hover{background:var(--bg-secondary)}
+.btn-primary{background:var(--text-primary);color:var(--bg-primary);border-color:var(--text-primary)}
+.btn-primary:hover{opacity:.82;background:var(--text-primary)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn i{font-size:15px}
+.btn-group{display:flex;gap:8px;flex-wrap:wrap}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:2rem}
+.metric{background:var(--bg-secondary);border-radius:var(--radius-md);padding:16px 18px}
+.metric-label{font-size:12px;color:var(--text-secondary);margin-bottom:8px}
+.metric-value{font-size:26px;font-weight:500}
+.metric-value.danger{color:var(--danger-text)}
+.metric-value.success{color:var(--success-text)}
+.progress-wrap{margin-bottom:1.5rem}
+.prog-label{font-size:12px;color:var(--text-secondary);display:flex;justify-content:space-between;margin-bottom:6px}
+.progress-bar{height:3px;background:var(--border);border-radius:99px}
+.progress-fill{height:100%;border-radius:99px;background:var(--text-primary);transition:width .4s ease}
+.notification{display:flex;align-items:flex-start;gap:14px;background:var(--success-bg);border:0.5px solid var(--success-text);border-radius:var(--radius-md);padding:16px 18px;margin-bottom:1.5rem}
+.notification i{font-size:20px;color:var(--success-text);margin-top:1px;flex-shrink:0}
+.notification-title{font-weight:500;color:var(--success-text);margin-bottom:4px;font-size:14px}
+.notification-body{color:var(--text-secondary);font-size:13px}
+.notification-body a{color:var(--success-text);cursor:pointer;font-weight:500}
+.table-wrap{border:0.5px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;background:var(--bg-primary)}
+.table-toolbar{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:0.5px solid var(--border);background:var(--bg-secondary);flex-wrap:wrap;gap:10px}
+.search-box{display:flex;align-items:center;gap:8px;background:var(--bg-primary);border:0.5px solid var(--border);border-radius:var(--radius-md);padding:7px 14px;font-size:13px;color:var(--text-secondary)}
+table{width:100%;border-collapse:collapse;font-size:13px;table-layout:fixed}
+th{text-align:left;padding:11px 16px;font-size:11px;font-weight:500;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.07em;border-bottom:0.5px solid var(--border)}
+td{padding:12px 16px;border-bottom:0.5px solid var(--border);color:var(--text-primary);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--bg-secondary)}
+.badge{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:99px;font-size:11px;font-weight:500}
+.badge i{font-size:12px}
+.badge-danger{background:var(--danger-bg);color:var(--danger-text)}
+.badge-success{background:var(--success-bg);color:var(--success-text)}
+.badge-pending{background:var(--bg-secondary);color:var(--text-secondary)}
+.cb{width:15px;height:15px;cursor:pointer;accent-color:var(--text-primary)}
+.executing-badge{display:inline-flex;align-items:center;gap:7px;font-size:12px;color:var(--warning-text);background:var(--warning-bg);padding:5px 12px;border-radius:99px;font-weight:500}
+.dot-pulse{width:6px;height:6px;border-radius:50%;background:currentColor;animation:pulse 1s infinite;flex-shrink:0}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.row-anim{animation:fadeIn .3s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.empty-state{text-align:center;padding:3rem;color:var(--text-secondary);font-size:13px}
+.empty-state i{font-size:36px;display:block;margin-bottom:12px;opacity:.35}
+.amount{font-variant-numeric:tabular-nums}
+.section-title{font-size:11px;font-weight:600;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.08em;margin:1.75rem 0 .75rem}
+.hist-list{border:0.5px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;background:var(--bg-primary)}
+.hist-item{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:0.5px solid var(--border);cursor:pointer;transition:background .12s;gap:12px;flex-wrap:wrap}
+.hist-item:last-child{border-bottom:none}
+.hist-item:hover{background:var(--bg-secondary)}
+.hist-left{display:flex;align-items:center;gap:14px}
+.hist-icon{width:38px;height:38px;border-radius:var(--radius-md);background:var(--bg-secondary);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.hist-icon i{font-size:18px;color:var(--text-secondary)}
+.hist-period{font-size:14px;font-weight:500}
+.hist-date{font-size:12px;color:var(--text-secondary);margin-top:2px}
+.hist-stats{display:flex;gap:20px;font-size:12px;color:var(--text-secondary)}
+.hist-stats span{font-weight:500;color:var(--text-primary)}
+.analytics-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.analytics-card{border:0.5px solid var(--border);border-radius:var(--radius-lg);padding:1.25rem 1.5rem;background:var(--bg-primary)}
+.analytics-card-title{font-size:11px;font-weight:600;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.07em;margin-bottom:1rem;display:flex;align-items:center;gap:8px}
+.analytics-card-title i{font-size:16px}
+.rank-row{display:flex;align-items:center;padding:9px 0;border-bottom:0.5px solid var(--border)}
+.rank-row:last-child{border-bottom:none}
+.rank-num{font-size:11px;font-weight:500;color:var(--text-secondary);width:22px;flex-shrink:0}
+.rank-name{font-size:13px;flex:1;padding:0 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rank-val{font-size:13px;font-weight:500;flex-shrink:0}
+.rank-val.up{color:var(--danger-text)}
+.rank-val.down{color:var(--success-text)}
+.config-section{border:0.5px solid var(--border);border-radius:var(--radius-lg);background:var(--bg-primary);overflow:hidden;margin-bottom:1rem}
+.config-row{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:0.5px solid var(--border);gap:16px;flex-wrap:wrap}
+.config-row:last-child{border-bottom:none}
+.config-label{font-size:14px;font-weight:500;margin-bottom:3px}
+.config-desc{font-size:12px;color:var(--text-secondary)}
+.toggle{width:38px;height:22px;background:var(--border-md);border-radius:99px;position:relative;cursor:pointer;transition:background .2s;flex-shrink:0}
+.toggle.on{background:var(--text-primary)}
+.toggle::after{content:'';position:absolute;width:16px;height:16px;background:white;border-radius:50%;top:3px;left:3px;transition:transform .2s}
+.toggle.on::after{transform:translateX(16px)}
+select.inline{border:0.5px solid var(--border-md);border-radius:var(--radius-md);padding:7px 12px;font-size:13px;background:var(--bg-primary);color:var(--text-primary);outline:none;cursor:pointer}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="sidebar">
+    <div class="logo"><span>F29</span> · auditor</div>
+    <button class="nav-item active" onclick="showPage('dashboard')" id="nav-dashboard"><i class="ti ti-layout-dashboard"></i> Dashboard</button>
+    <button class="nav-item" onclick="showPage('historial')" id="nav-historial"><i class="ti ti-history"></i> Historial</button>
+    <button class="nav-item" onclick="showPage('analytics')" id="nav-analytics"><i class="ti ti-chart-bar"></i> Análisis</button>
+    <button class="nav-item" onclick="showPage('config')" id="nav-config"><i class="ti ti-settings"></i> Configuración</button>
+  </div>
+  <div class="main">
+
+    <div class="page active" id="page-dashboard">
+      <div class="page-header">
+        <div><div class="page-title">Dashboard</div><div class="page-sub">Período activo: Diciembre 2025</div></div>
+        <div class="btn-group">
+          <button class="btn" onclick="showPage('config')"><i class="ti ti-calendar"></i> Fecha automática</button>
+          <button class="btn btn-primary" onclick="startExecution()" id="exec-btn"><i class="ti ti-player-play"></i> Ejecutar análisis</button>
+        </div>
+      </div>
+      <div class="metrics">
+        <div class="metric"><div class="metric-label">Empresas totales</div><div class="metric-value" id="m-total">100</div></div>
+        <div class="metric"><div class="metric-label">Procesadas</div><div class="metric-value" id="m-proc">0</div></div>
+        <div class="metric"><div class="metric-label">Deben pagar</div><div class="metric-value danger" id="m-pay">0</div></div>
+        <div class="metric"><div class="metric-label">Con remanente</div><div class="metric-value success" id="m-rem">0</div></div>
+      </div>
+      <div class="progress-wrap" id="progress-wrap" style="display:none">
+        <div class="prog-label"><span id="prog-text">Procesando...</span><span id="prog-pct">0%</span></div>
+        <div class="progress-bar"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+      </div>
+      <div id="notif-done" style="display:none" class="notification">
+        <i class="ti ti-circle-check"></i>
+        <div>
+          <div class="notification-title">Análisis completado — 8 empresas procesadas</div>
+          <div class="notification-body">5 empresas deben pagar · 3 con remanente &nbsp;·&nbsp; <a onclick="alert('Aquí se abriría el flujo de envío por correo.')">Enviar por correo</a></div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <div class="table-toolbar">
+          <div class="search-box"><i class="ti ti-search"></i><span>Buscar empresa o RUT…</span></div>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+            <span id="exec-status" style="display:none" class="executing-badge"><span class="dot-pulse"></span> Ejecutando</span>
+            <button class="btn" style="font-size:12px" onclick="selectAll()"><i class="ti ti-checks"></i> Sel. todas</button>
+            <button class="btn" style="font-size:12px" id="btn-sel-exec" disabled onclick="alert('Ejecutaría solo las empresas seleccionadas.')"><i class="ti ti-player-play"></i> Ejecutar seleccionadas</button>
+          </div>
+        </div>
+        <table>
+          <thead><tr><th style="width:34px"></th><th style="width:36%">Empresa</th><th style="width:22%">RUT</th><th style="width:20%">Estado</th><th style="width:18%;text-align:right">IVA neto</th></tr></thead>
+          <tbody id="company-table"><tr><td colspan="5" class="empty-state"><i class="ti ti-player-play"></i>Ejecuta el análisis para ver los resultados</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="page" id="page-historial">
+      <div class="page-header"><div><div class="page-title">Historial</div><div class="page-sub">Ejecuciones anteriores</div></div></div>
+      <div class="hist-list">
+        <div class="hist-item" onclick="openHistDetail('Diciembre 2025','19 ene 2026')">
+          <div class="hist-left"><div class="hist-icon"><i class="ti ti-file-description"></i></div><div><div class="hist-period">Diciembre 2025</div><div class="hist-date">Ejecutado el 19 ene 2026 · 00:12 AM</div></div></div>
+          <div class="hist-stats"><div>Deben pagar <span>5</span></div><div>Remanente <span>3</span></div><div>Total <span>$2.847.311</span></div></div>
+          <i class="ti ti-chevron-right" style="color:var(--text-secondary)"></i>
+        </div>
+        <div class="hist-item" onclick="openHistDetail('Noviembre 2025','18 dic 2025')">
+          <div class="hist-left"><div class="hist-icon"><i class="ti ti-file-description"></i></div><div><div class="hist-period">Noviembre 2025</div><div class="hist-date">Ejecutado el 18 dic 2025 · 00:08 AM</div></div></div>
+          <div class="hist-stats"><div>Deben pagar <span>4</span></div><div>Remanente <span>4</span></div><div>Total <span>$1.930.540</span></div></div>
+          <i class="ti ti-chevron-right" style="color:var(--text-secondary)"></i>
+        </div>
+        <div class="hist-item" onclick="openHistDetail('Octubre 2025','19 nov 2025')">
+          <div class="hist-left"><div class="hist-icon"><i class="ti ti-file-description"></i></div><div><div class="hist-period">Octubre 2025</div><div class="hist-date">Ejecutado el 19 nov 2025 · 00:15 AM</div></div></div>
+          <div class="hist-stats"><div>Deben pagar <span>6</span></div><div>Remanente <span>2</span></div><div>Total <span>$3.512.800</span></div></div>
+          <i class="ti ti-chevron-right" style="color:var(--text-secondary)"></i>
+        </div>
+        <div class="hist-item" onclick="openHistDetail('Septiembre 2025','18 oct 2025')">
+          <div class="hist-left"><div class="hist-icon"><i class="ti ti-file-description"></i></div><div><div class="hist-period">Septiembre 2025</div><div class="hist-date">Ejecutado el 18 oct 2025 · 00:09 AM</div></div></div>
+          <div class="hist-stats"><div>Deben pagar <span>3</span></div><div>Remanente <span>5</span></div><div>Total <span>$980.200</span></div></div>
+          <i class="ti ti-chevron-right" style="color:var(--text-secondary)"></i>
+        </div>
+      </div>
+      <div id="hist-detail" style="display:none;margin-top:1.75rem">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;flex-wrap:wrap;gap:10px">
+          <div style="font-size:16px;font-weight:500" id="hist-detail-title">Detalle</div>
+          <div class="btn-group">
+            <button class="btn" onclick="alert('Aquí se abriría el flujo de envío por correo.')"><i class="ti ti-mail"></i> Enviar por correo</button>
+            <button class="btn" onclick="document.getElementById('hist-detail').style.display='none'"><i class="ti ti-x"></i></button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th style="width:38%">Empresa</th><th style="width:22%">RUT</th><th style="width:20%">Estado</th><th style="width:18%;text-align:right">IVA neto</th></tr></thead>
+            <tbody id="hist-detail-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="page" id="page-analytics">
+      <div class="page-header"><div><div class="page-title">Análisis</div><div class="page-sub">Inteligencia tributaria acumulada</div></div></div>
+      <div class="analytics-grid">
+        <div class="analytics-card"><div class="analytics-card-title"><i class="ti ti-trophy"></i> Top pagadores este mes</div>
+          <div class="rank-row"><span class="rank-num">1</span><span class="rank-name">Constructora Horizonte SpA</span><span class="rank-val amount">$832.400</span></div>
+          <div class="rank-row"><span class="rank-num">2</span><span class="rank-name">Transportes del Sur Ltda.</span><span class="rank-val amount">$641.200</span></div>
+          <div class="rank-row"><span class="rank-num">3</span><span class="rank-name">Alimentos Primavera S.A.</span><span class="rank-val amount">$470.311</span></div>
+          <div class="rank-row"><span class="rank-num">4</span><span class="rank-name">TechSoluciones Ltda.</span><span class="rank-val amount">$390.800</span></div>
+          <div class="rank-row"><span class="rank-num">5</span><span class="rank-name">Servicios Globales SpA</span><span class="rank-val amount">$312.600</span></div>
+        </div>
+        <div class="analytics-card"><div class="analytics-card-title"><i class="ti ti-star"></i> Top pagadores histórico</div>
+          <div class="rank-row"><span class="rank-num">1</span><span class="rank-name">Constructora Horizonte SpA</span><span class="rank-val amount">$9.1M</span></div>
+          <div class="rank-row"><span class="rank-num">2</span><span class="rank-name">Alimentos Primavera S.A.</span><span class="rank-val amount">$7.4M</span></div>
+          <div class="rank-row"><span class="rank-num">3</span><span class="rank-name">Servicios Globales SpA</span><span class="rank-val amount">$5.8M</span></div>
+          <div class="rank-row"><span class="rank-num">4</span><span class="rank-name">Transportes del Sur Ltda.</span><span class="rank-val amount">$4.2M</span></div>
+          <div class="rank-row"><span class="rank-num">5</span><span class="rank-name">TechSoluciones Ltda.</span><span class="rank-val amount">$3.9M</span></div>
+        </div>
+        <div class="analytics-card"><div class="analytics-card-title"><i class="ti ti-trending-up"></i> Tendencia al alza</div>
+          <div class="rank-row"><span class="rank-num">1</span><span class="rank-name">Constructora Horizonte SpA</span><span class="rank-val up">+38%</span></div>
+          <div class="rank-row"><span class="rank-num">2</span><span class="rank-name">Alimentos Primavera S.A.</span><span class="rank-val up">+24%</span></div>
+          <div class="rank-row"><span class="rank-num">3</span><span class="rank-name">Digital Works Ltda.</span><span class="rank-val up">+19%</span></div>
+          <div class="rank-row"><span class="rank-num">4</span><span class="rank-name">Inversiones Norte SpA</span><span class="rank-val up">+12%</span></div>
+          <div class="rank-row"><span class="rank-num">5</span><span class="rank-name">Comercial Plaza S.A.</span><span class="rank-val up">+8%</span></div>
+        </div>
+        <div class="analytics-card"><div class="analytics-card-title"><i class="ti ti-trending-down"></i> Tendencia a la baja</div>
+          <div class="rank-row"><span class="rank-num">1</span><span class="rank-name">Logística Central Ltda.</span><span class="rank-val down">-31%</span></div>
+          <div class="rank-row"><span class="rank-num">2</span><span class="rank-name">Importadora Austral SpA</span><span class="rank-val down">-22%</span></div>
+          <div class="rank-row"><span class="rank-num">3</span><span class="rank-name">Retail Express S.A.</span><span class="rank-val down">-17%</span></div>
+          <div class="rank-row"><span class="rank-num">4</span><span class="rank-name">Servicios Costa Ltda.</span><span class="rank-val down">-11%</span></div>
+          <div class="rank-row"><span class="rank-num">5</span><span class="rank-name">Consultora Sur SpA</span><span class="rank-val down">-6%</span></div>
+        </div>
+      </div>
+      <div class="analytics-card">
+        <div class="analytics-card-title"><i class="ti ti-ban"></i> Nunca han pagado (siempre remanente)</div>
+        <div class="tags">
+          <span class="badge badge-success">Inversiones del Valle SpA</span>
+          <span class="badge badge-success">Holding Pacífico Ltda.</span>
+          <span class="badge badge-success">Comercial Andina S.A.</span>
+          <span class="badge badge-success">Importadora Norte SpA</span>
+          <span class="badge badge-success">Servicios Premium Ltda.</span>
+          <span class="badge badge-success">Agrícola Sur S.A.</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="page" id="page-config">
+      <div class="page-header">
+        <div><div class="page-title">Configuración</div><div class="page-sub">Preferencias del sistema</div></div>
+        <button class="btn btn-primary" onclick="alert('Cambios guardados.')"><i class="ti ti-device-floppy"></i> Guardar cambios</button>
+      </div>
+      <div class="section-title">Ejecución automática</div>
+      <div class="config-section">
+        <div class="config-row"><div><div class="config-label">Ejecución automática mensual</div><div class="config-desc">El sistema ejecuta el análisis en la fecha configurada</div></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+        <div class="config-row"><div><div class="config-label">Día del mes</div><div class="config-desc">Se ejecutará a las 00:00 AM del día seleccionado</div></div><select class="inline"><option>Día 10</option><option>Día 12</option><option selected>Día 15</option><option>Día 18</option><option>Día 20</option></select></div>
+        <div class="config-row"><div><div class="config-label">Período a analizar</div><div class="config-desc">Mes comercial que se procesará en cada ejecución</div></div><select class="inline"><option selected>Mes anterior automático</option><option>Mes en curso</option></select></div>
+      </div>
+      <div class="section-title">Notificaciones</div>
+      <div class="config-section">
+        <div class="config-row"><div><div class="config-label">Envío automático de correo al finalizar</div><div class="config-desc">Envía el resumen a los destinatarios configurados</div></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+        <div class="config-row"><div><div class="config-label">Correo destino</div><div class="config-desc">Destinatario del informe mensual</div></div><span style="font-size:13px;color:var(--text-secondary)">cliente@empresa.cl</span></div>
+        <div class="config-row"><div><div class="config-label">Alerta si IVA supera umbral</div><div class="config-desc">Notificación especial si alguna empresa supera el monto configurado</div></div><div class="toggle" onclick="this.classList.toggle('on')"></div></div>
+      </div>
+      <div class="section-title">Empresas y credenciales</div>
+      <div class="config-section">
+        <div class="config-row"><div><div class="config-label">Empresas registradas</div><div class="config-desc">Total de empresas con credenciales activas en el sistema</div></div><div class="btn-group"><span style="font-size:13px;font-weight:500;align-self:center">100 empresas</span><button class="btn" style="font-size:12px"><i class="ti ti-edit"></i> Gestionar</button></div></div>
+        <div class="config-row"><div><div class="config-label">Importar desde archivo</div><div class="config-desc">Carga masiva de empresas y credenciales en formato CSV</div></div><button class="btn" style="font-size:12px"><i class="ti ti-upload"></i> Importar CSV</button></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+<script>
+const companies=[{name:'Constructora Horizonte SpA',rut:'76.421.830-2'},{name:'Transportes del Sur Ltda.',rut:'77.182.440-9'},{name:'Alimentos Primavera S.A.',rut:'79.334.210-5'},{name:'TechSoluciones Ltda.',rut:'76.908.771-K'},{name:'Servicios Globales SpA',rut:'77.651.003-1'},{name:'Logística Central Ltda.',rut:'76.120.554-8'},{name:'Importadora Austral SpA',rut:'79.002.317-4'},{name:'Digital Works Ltda.',rut:'76.544.892-3'}];
+const results=[{estado:'pagar',iva:832400},{estado:'pagar',iva:641200},{estado:'pagar',iva:470311},{estado:'remanente',iva:null},{estado:'pagar',iva:312600},{estado:'remanente',iva:null},{estado:'remanente',iva:null},{estado:'pagar',iva:390800}];
+let executing=false,selCount=0;
+function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));document.getElementById('page-'+id).classList.add('active');document.getElementById('nav-'+id).classList.add('active');}
+function fmtCLP(n){return'$'+n.toLocaleString('es-CL');}
+function makeBadge(e){if(e==='pagar')return'<span class="badge badge-danger"><i class="ti ti-alert-circle"></i> Debe pagar</span>';if(e==='remanente')return'<span class="badge badge-success"><i class="ti ti-check"></i> Remanente</span>';return'<span class="badge badge-pending"><i class="ti ti-clock"></i> Procesando</span>';}
+function startExecution(){if(executing)return;executing=true;const btn=document.getElementById('exec-btn');btn.disabled=true;btn.innerHTML='<i class="ti ti-loader"></i> Ejecutando...';document.getElementById('progress-wrap').style.display='block';document.getElementById('exec-status').style.display='inline-flex';document.getElementById('notif-done').style.display='none';document.getElementById('company-table').innerHTML='';document.getElementById('m-proc').textContent='0';document.getElementById('m-pay').textContent='0';document.getElementById('m-rem').textContent='0';let i=0,paid=0,rem=0;function step(){if(i>=companies.length){document.getElementById('exec-status').style.display='none';document.getElementById('notif-done').style.display='flex';btn.disabled=false;btn.innerHTML='<i class="ti ti-refresh"></i> Re-ejecutar';executing=false;return;}const pct=Math.round(((i+1)/companies.length)*100);document.getElementById('prog-fill').style.width=pct+'%';document.getElementById('prog-pct').textContent=pct+'%';document.getElementById('prog-text').textContent='Procesando '+companies[i].name+'...';document.getElementById('m-proc').textContent=i+1;const r=results[i];if(r.estado==='pagar')paid++;else if(r.estado==='remanente')rem++;document.getElementById('m-pay').textContent=paid;document.getElementById('m-rem').textContent=rem;const row=document.createElement('tr');row.className='row-anim';row.innerHTML='<td><input type="checkbox" class="cb" onchange="updateSelCount(this)"></td><td>'+companies[i].name+'</td><td style="color:var(--text-secondary)">'+companies[i].rut+'</td><td>'+makeBadge(r.estado)+'</td><td style="text-align:right;font-weight:500" class="amount">'+(r.iva?fmtCLP(r.iva):'—')+'</td>';document.getElementById('company-table').appendChild(row);i++;setTimeout(step,550);}step();}
+function updateSelCount(cb){selCount+=cb.checked?1:-1;const b=document.getElementById('btn-sel-exec');b.disabled=selCount===0;b.innerHTML='<i class="ti ti-player-play"></i> Ejecutar seleccionadas'+(selCount>0?' ('+selCount+')');}
+function selectAll(){document.querySelectorAll('#company-table .cb').forEach(cb=>{if(!cb.checked){cb.checked=true;selCount++;}});const b=document.getElementById('btn-sel-exec');b.disabled=selCount===0;b.innerHTML='<i class="ti ti-player-play"></i> Ejecutar seleccionadas'+(selCount>0?' ('+selCount+')');}
+function openHistDetail(period,date){document.getElementById('hist-detail').style.display='block';document.getElementById('hist-detail-title').textContent=period+' · '+date;const rows=[['Constructora Horizonte SpA','76.421.830-2','pagar',832400],['Transportes del Sur Ltda.','77.182.440-9','pagar',641200],['Alimentos Primavera S.A.','79.334.210-5','pagar',470311],['TechSoluciones Ltda.','76.908.771-K','remanente',null],['Servicios Globales SpA','77.651.003-1','pagar',312600],['Logística Central Ltda.','76.120.554-8','remanente',null],['Importadora Austral SpA','79.002.317-4','remanente',null],['Digital Works Ltda.','76.544.892-3','pagar',390800]];document.getElementById('hist-detail-body').innerHTML=rows.map(r=>'<tr><td>'+r[0]+'</td><td style="color:var(--text-secondary)">'+r[1]+'</td><td>'+makeBadge(r[2])+'</td><td style="text-align:right;font-weight:500" class="amount">'+(r[3]?fmtCLP(r[3]):'—')+'</td></tr>').join('');document.getElementById('hist-detail').scrollIntoView({behavior:'smooth',block:'start'});}
+</script>
+</body>
+</html>
